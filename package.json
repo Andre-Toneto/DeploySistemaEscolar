@@ -1,0 +1,10 @@
+{
+  "name": "sistema-escolar-root",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "cd sistemaEscolarFront && npm run dev",
+    "dev:server": "cd sistemaEscolar/server && npm run dev",
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:server\""
+  }
+}
