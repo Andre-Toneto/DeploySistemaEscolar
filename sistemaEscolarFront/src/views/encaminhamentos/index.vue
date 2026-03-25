@@ -138,7 +138,7 @@
                 density="compact"
                 hide-details
                 prepend-inner-icon="mdi-magnify"
-                style="max-width: 250px"
+                style="min-width: 150px"
                 clearable
               />
               <v-btn icon color="senai-red" variant="text" @click="carregar" :loading="loading">

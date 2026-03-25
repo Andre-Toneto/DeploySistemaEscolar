@@ -27,9 +27,10 @@
         <v-col cols="12" :sm="form.role === 'admin' ? 4 : 6">
           <v-select
             v-model="form.role"
-            :items="['admin', 'fic', 'regular', 'secretaria']"
+            :items="availableRoles"
             label="Cargo (Role)"
             variant="outlined"
+            :disabled="authStore.isSecretariaAdmin"
           />
         </v-col>
         <v-col cols="12" sm="4" v-if="form.role === 'admin'">
@@ -56,7 +57,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
+import { useAuthStore } from '@/store/auth'
 
 const props = defineProps({
   editingId: [String, Number],
@@ -65,6 +67,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['save', 'cancel'])
+const authStore = useAuthStore()
 
 const userForm = ref(null)
 const valid = ref(false)
@@ -85,6 +88,14 @@ const subRoles = [
   { title: 'Admin Pedagógico', value: 'admin_pedagogico' },
   { title: 'Admin FIC', value: 'admin_fic' }
 ]
+
+// Roles disponíveis baseado no usuário logado
+const availableRoles = computed(() => {
+  if (authStore.isSecretariaAdmin) {
+    return ['secretaria'] // admin_secretaria só pode criar secretarios
+  }
+  return ['admin', 'fic', 'regular', 'secretaria']
+})
 
 const rules = {
   name: [v => !!v || 'Nome é obrigatório'],
@@ -110,7 +121,7 @@ const reset = () => {
     birthDate: "",
     password: "",
     passwordConfirm: "",
-    role: "regular",
+    role: authStore.isSecretariaAdmin ? "secretaria" : "regular",
     sub_role: null
   })
 }
@@ -135,6 +146,11 @@ const cancel = () => {
 watch(() => props.initialForm, (val) => {
   if (val) {
     Object.assign(form, val)
+    // Se admin_secretaria está editando, garantir que é um usuário secretaria
+    if (authStore.isSecretariaAdmin && form.role !== 'secretaria') {
+      // Preventivamente não deixar editar não-secretarios
+      console.warn('Admin secretaria tentando editar usuário não-secretaria')
+    }
   } else {
     reset()
   }

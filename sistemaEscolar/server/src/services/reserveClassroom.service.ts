@@ -11,6 +11,7 @@ export async function createReserveClassroom(data: any) {
       course_name: data.course_name ?? null,
       course_id: data.course_id ?? null,
       class_id: data.class_id ?? null,
+      class_name: data.class_name ?? null,
       user_id: data.user_id,
       user_name: data.user_name,
       course_type: data.course_type,
@@ -51,6 +52,7 @@ export async function updateReserveClassroom(id: string, data: any) {
       course_name: data.course_name ?? null,
       course_id: data.course_id ?? null,
       class_id: data.class_id ?? null,
+      class_name: data.class_name ?? null,
       user_id: data.user_id ?? undefined,
       user_name: data.user_name ?? undefined,
       course_type: data.course_type ?? undefined,
@@ -86,6 +88,7 @@ export async function createBulkReserveClassrooms(data: any) {
           course_name: course_name ?? null,
           course_id: data.course_id ?? null,
           class_id: data.class_id ?? null,
+          class_name: data.class_name ?? null,
           course_type,
           number_students: number_students ?? null
         })

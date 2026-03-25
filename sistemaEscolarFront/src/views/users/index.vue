@@ -16,9 +16,9 @@
     />
 
     <UserTable
-      :users="store.users"
+      :users="filteredUsers"
       @edit="editUser"
-      @delete="deleteUser"
+      @delete="(userId, userRole) => deleteUser(userId, userRole)"
     />
 
     <v-snackbar v-model="snack.show" :color="snack.color">
@@ -28,20 +28,25 @@
 </template>
 
 <script setup>
-import { ref, onMounted, reactive } from 'vue'
+import { ref, onMounted, reactive, computed } from 'vue'
 import { useUsersStore } from '@/store/users'
+import { useAuthStore } from '@/store/auth'
 
 // Subcomponents
 import UserForm from '@/components/users/UserForm.vue'
 import UserTable from '@/components/users/UserTable.vue'
 
 const store = useUsersStore()
+const authStore = useAuthStore()
 const editingId = ref(null)
 const currentForm = ref(null)
 const loading = ref(false)
 const snack = reactive({ show: false, text: '', color: 'success' })
 
 const userFormRef = ref(null)
+
+// Usuários filtrados: admin_secretaria só vê secretários
+const filteredUsers = computed(() => store.users)
 
 const showSnack = (text, color = 'success') => {
   snack.text = text
@@ -84,6 +89,12 @@ const handleSave = async (formData) => {
 }
 
 const editUser = (user) => {
+  // Validar permissão: admin_secretaria só pode editar usuários do tipo 'secretaria'
+  if (authStore.isSecretariaAdmin && user.role !== 'secretaria') {
+    showSnack('Você só pode editar usuários do tipo Secretaria', 'error')
+    return
+  }
+
   editingId.value = user.id
   currentForm.value = {
     name: user.name || "",
@@ -103,11 +114,17 @@ const cancelEdit = () => {
   if (userFormRef.value) userFormRef.value.reset()
 }
 
-const deleteUser = async (id) => {
+const deleteUser = async (userId, userRole) => {
+  // Validar permissão: admin_secretaria só pode deletar usuários do tipo 'secretaria'
+  if (authStore.isSecretariaAdmin && userRole !== 'secretaria') {
+    showSnack('Você só pode excluir usuários do tipo Secretaria', 'error')
+    return
+  }
+
   if (!confirm("Tem certeza que deseja excluir este usuário?")) return
   loading.value = true
   try {
-    await store.deleteUser(id)
+    await store.deleteUser(userId)
     showSnack("Usuário excluído")
   } catch (err) {
     showSnack("Erro ao excluir usuário", 'error')
@@ -117,6 +134,11 @@ const deleteUser = async (id) => {
 }
 
 onMounted(() => {
-  store.fetchUsers()
+  // Se for admin_secretaria, filtrar apenas usuários do tipo secretaria
+  if (authStore.isSecretariaAdmin) {
+    store.fetchUsers('secretaria')
+  } else {
+    store.fetchUsers()
+  }
 })
 </script>

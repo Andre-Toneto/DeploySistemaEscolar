@@ -37,7 +37,7 @@ const routes = [
   },
   {
     path: "/mapa-sala-bi",
-    component: () => import("@/views/mapa-sala/mapa-sala-BI.vue"),
+    component: () => import("@/views/mapa-sala/mapa-sala-bi.vue"),
     meta: { requiresAuth: true }
   },
   {

@@ -3,7 +3,7 @@ version: "3.9"
 services:
 
   postgres:
-    image: postgres:16
+    image: postgres:17
     container_name: sistema_postgres
     restart: always
     environment:
@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: masterkey
       POSTGRES_DB: Intranet568
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

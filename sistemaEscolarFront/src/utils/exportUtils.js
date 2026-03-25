@@ -135,7 +135,7 @@ export const exportOcorrenciasPDF = async (pessoa, curso, turma, itens) => {
 }
 
 export const exportAniversariantesPDF = async (aniversariantes) => {
-  const titulo = `Aniversariantes do Mês de ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`
+  const titulo = `Aniversariantes do Mês de `
 
   const container = document.createElement('div')
   container.style.position = 'fixed'
@@ -144,30 +144,74 @@ export const exportAniversariantesPDF = async (aniversariantes) => {
   container.style.width = '800px'
   container.style.background = '#fff'
   container.innerHTML = `
-    <div style="font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #222;">
-      <div style="text-align:center; margin-bottom:24px;">
-        <h1 style="font-size:24px; color:#C1272C; margin-bottom:8px;">${titulo}</h1>
-        <p style="color:#666;">Gerado em ${new Date().toLocaleString('pt-BR')}</p>
+    <div style="
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      padding: 30px;
+      color: #333;
+      background:
+        radial-gradient(circle at 10% 10%, #ff6b6b 4px, transparent 5px),
+        radial-gradient(circle at 20% 30%, #ffd93d 4px, transparent 5px),
+        radial-gradient(circle at 80% 20%, #6bcBef 4px, transparent 5px),
+        radial-gradient(circle at 70% 80%, #9d4edd 4px, transparent 5px),
+        radial-gradient(circle at 40% 70%, #ff9f1c 4px, transparent 5px),
+        radial-gradient(circle at 90% 60%, #2ec4b6 4px, transparent 5px),
+        #fff;
+      background-size:120px 120px;
+      border-radius:14px;
+      position:relative;
+    ">
+
+      <!-- balões -->
+      <div style="position:absolute; top:10px; left:20px; font-size:40px;">🎈</div>
+      <div style="position:absolute; top:10px; right:20px; font-size:40px;">🎈</div>
+      <div style="position:absolute; bottom:10px; left:40px; font-size:40px;">🎈</div>
+      <div style="position:absolute; bottom:10px; right:40px; font-size:40px;">🎈</div>
+
+      <div style="text-align:center; margin-bottom:30px;">
+        <h1 style="font-size:30px; color:#C1272C; margin-bottom:6px; letter-spacing:1px;">
+          🎂 ${titulo}  
+          <span style="text-transform: uppercase;">${new Date().toLocaleDateString('pt-BR', { month: 'long' })} </span>🎂
+        </h1>
+        <p style="color:#777; font-size:14px;">
+          Gerado em ${new Date().toLocaleString('pt-BR')}
+        </p>
       </div>
-      <table style="width:100%; border-collapse:collapse; font-size:14px;">
+
+      <table style="width:100%; border-collapse:separate; border-spacing:0; font-size:18px; overflow:hidden; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.08); background:white;">
+          
         <thead>
-          <tr style="background:#f8f9fa;">
-            <th style="border:1px solid #dee2e6; padding:12px; text-align:left;">Dia</th>
-            <th style="border:1px solid #dee2e6; padding:12px; text-align:left;">Nome</th>
-            <th style="border:1px solid #dee2e6; padding:12px; text-align:left;">E-mail</th>
+          <tr style="background:#FFA500; color:white;">
+            <th style="padding:16px; text-align:center; width: 25%;">Dia</th>
+            <th style="padding:16px; text-align:left; width: 70%;">Nome</th>
           </tr>
         </thead>
+
         <tbody>
-          ${aniversariantes.length ? aniversariantes.map(a => `
-            <tr>
-              <td style="border:1px solid #dee2e6; padding:12px; font-weight:bold;">${new Date(a.birthDate).getDate()}</td>
-              <td style="border:1px solid #dee2e6; padding:12px;">${a.name}</td>
-              <td style="border:1px solid #dee2e6; padding:12px; color:#555;">${a.email || 'N/A'}</td>
+          ${aniversariantes.length ? aniversariantes.map((a,i) => `
+            <tr style="background:${i % 2 === 0 ? '#f7f2b4' : '#E3F2FD'};">
+              
+              <td style="padding:16px; text-align:center; font-size:26px; font-weight:bold; color:#C1272C; border-bottom:1px solid #eee;">
+                ${new Date(a.birthDate).getUTCDate()}
+              </td>   
+
+              <td style="padding:16px; font-size:22px; text-align:left; text-transform: uppercase; font-weight:600; border-bottom:1px solid #eee;">
+                🎉 ${a.name}
+              </td>
+
             </tr>
-          `).join('') : '<tr><td colspan="3" style="border:1px solid #dee2e6; padding:24px; text-align:center;">Nenhum aniversariante encontrado</td></tr>'}
+          `).join('') : `
+            <tr>
+              <td colspan="3" style="padding:28px; text-align:center; font-size:18px; color:#777;">
+                Nenhum aniversariante encontrado
+              </td>
+            </tr>
+          `}
         </tbody>
+
       </table>
+
     </div>
+
   `
   document.body.appendChild(container)
 

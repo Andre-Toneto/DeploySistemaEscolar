@@ -70,7 +70,7 @@ const navItems = [
   { text: 'Calendário', route: 'calendario-escolar', icon: 'mdi-calendar-clock', public: true },
   { text: 'Carômetro', route: 'carometro', icon: 'mdi-account-group', excludeFic: true },
   { text: 'Mapa de Sala', route: 'mapa-sala', icon: 'mdi-door-open' },
-  { text: 'Encaminhamentos', route: 'encaminhamentos/abertos', icon: 'mdi-send' },
+  { text: 'Encaminhamentos (FIC)', route: 'encaminhamentos/abertos', icon: 'mdi-send' },
   { text: 'Usuários', route: 'users', icon: 'mdi-account-cog', adminOnly: true },
   { text: 'Administração', route: 'admin', icon: 'mdi-cog', adminOnly: true }
 ]

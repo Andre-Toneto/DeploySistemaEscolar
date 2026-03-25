@@ -23,7 +23,8 @@ export async function login(request: FastifyRequest, reply: FastifyReply) {
   const token = await (reply as any).jwtSign({
     id: user.id,
     name: user.name,
-    role: user.role
+    role: user.role,
+    sub_role: user.sub_role
   })
 
   // Verificar e notificar aniversários do dia ao logar
@@ -37,6 +38,7 @@ export async function login(request: FastifyRequest, reply: FastifyReply) {
       name: user.name,
       email: user.email,
       role: user.role,
+      sub_role: user.sub_role,
       nif: user.nif,
       birthDate: user.birthDate
     }
@@ -45,6 +47,18 @@ export async function login(request: FastifyRequest, reply: FastifyReply) {
 
 export async function register(request: FastifyRequest, reply: FastifyReply) {
   const body = request.body as any
+  const requesterUser = (request as any).user
+
+  // Validar permissão: admin_secretaria só pode criar usuários do tipo 'secretaria'
+  if (requesterUser?.sub_role === 'admin_secretaria' && body.role !== 'secretaria') {
+    return reply.status(403).send({ message: 'Admin Secretaria só pode criar usuários do tipo Secretaria' })
+  }
+
+  // Se admin_secretaria, forçar role para 'secretaria'
+  if (requesterUser?.sub_role === 'admin_secretaria') {
+    body.role = 'secretaria'
+    body.sub_role = null
+  }
 
   const user = await createUser(body)
   const io = (request.server as any).io
@@ -55,12 +69,37 @@ export async function register(request: FastifyRequest, reply: FastifyReply) {
 
 export async function list(request: FastifyRequest, reply: FastifyReply) {
   const users = await getUsers()
+  const requesterUser = (request as any).user
+
+  // Se admin_secretaria, filtrar apenas usuários do tipo 'secretaria'
+  if (requesterUser?.sub_role === 'admin_secretaria') {
+    return reply.send(users.filter((u: any) => u.role === 'secretaria'))
+  }
+
   return reply.send(users)
 }
 
 export async function update(request: FastifyRequest, reply: FastifyReply) {
   const { id } = request.params as any
   const body = request.body as any
+  const requesterUser = (request as any).user
+
+  // Buscar usuário a ser atualizado
+  const targetUser = await prisma.users.findUnique({ where: { id } })
+  if (!targetUser) {
+    return reply.status(404).send({ message: 'Usuário não encontrado' })
+  }
+
+  // Validar permissão: admin_secretaria só pode editar usuários do tipo 'secretaria'
+  if (requesterUser?.sub_role === 'admin_secretaria' && targetUser.role !== 'secretaria') {
+    return reply.status(403).send({ message: 'Admin Secretaria só pode editar usuários do tipo Secretaria' })
+  }
+
+  // Se admin_secretaria, não permitir mudança de role ou sub_role
+  if (requesterUser?.sub_role === 'admin_secretaria') {
+    body.role = 'secretaria'
+    body.sub_role = null
+  }
 
   const user = await updateUser(id, body)
   const io = (request.server as any).io
@@ -71,6 +110,18 @@ export async function update(request: FastifyRequest, reply: FastifyReply) {
 
 export async function remove(request: FastifyRequest, reply: FastifyReply) {
   const { id } = request.params as any
+  const requesterUser = (request as any).user
+
+  // Buscar usuário a ser deletado
+  const targetUser = await prisma.users.findUnique({ where: { id } })
+  if (!targetUser) {
+    return reply.status(404).send({ message: 'Usuário não encontrado' })
+  }
+
+  // Validar permissão: admin_secretaria só pode deletar usuários do tipo 'secretaria'
+  if (requesterUser?.sub_role === 'admin_secretaria' && targetUser.role !== 'secretaria') {
+    return reply.status(403).send({ message: 'Admin Secretaria só pode deletar usuários do tipo Secretaria' })
+  }
 
   await deleteUser(id)
   const io = (request.server as any).io

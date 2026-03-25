@@ -25,10 +25,26 @@
             </div>
           </td>
           <td>
-            <v-btn icon color="blue" variant="text" size="small" @click="$emit('edit', user)" title="Editar">
+            <v-btn
+              icon
+              color="blue"
+              variant="text"
+              size="small"
+              @click="$emit('edit', user)"
+              :disabled="authStore.isSecretariaAdmin && user.role !== 'secretaria'"
+              :title="authStore.isSecretariaAdmin && user.role !== 'secretaria' ? 'Você só pode editar usuários do tipo Secretaria' : 'Editar'"
+            >
               <v-icon>mdi-pencil</v-icon>
             </v-btn>
-            <v-btn icon color="red" variant="text" size="small" @click="$emit('delete', user.id)" title="Excluir">
+            <v-btn
+              icon
+              color="red"
+              variant="text"
+              size="small"
+              @click="$emit('delete', user.id, user.role)"
+              :disabled="authStore.isSecretariaAdmin && user.role !== 'secretaria'"
+              :title="authStore.isSecretariaAdmin && user.role !== 'secretaria' ? 'Você só pode excluir usuários do tipo Secretaria' : 'Excluir'"
+            >
               <v-icon>mdi-delete</v-icon>
             </v-btn>
           </td>
@@ -39,11 +55,15 @@
 </template>
 
 <script setup>
+import { useAuthStore } from '@/store/auth'
+
 defineProps({
   users: Array
 })
 
 defineEmits(['edit', 'delete'])
+
+const authStore = useAuthStore()
 
 const getRoleColor = (role) => {
   const m = {

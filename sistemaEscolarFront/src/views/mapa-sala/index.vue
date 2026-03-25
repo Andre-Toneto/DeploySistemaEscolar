@@ -109,7 +109,7 @@
                             {{ getReserva(toDateOnly(d), sala.id, p.id).user_name }}
                           </div>
                           <div class="text-caption text-truncate opacity-80 mt-1 line-height-1" style="font-size: 10px;">
-                            {{ getReserva(toDateOnly(d), sala.id, p.id).course_type }} - 
+                            {{ getReserva(toDateOnly(d), sala.id, p.id).class_name || 'Sem turma' }} -
                             {{ getReserva(toDateOnly(d), sala.id, p.id).course_name }}
                           </div>
                           <div class="text-caption text-truncate opacity-80 line-height-1" style="font-size: 10px;">
@@ -259,48 +259,59 @@
                     />
                   </div>
                 </div>
-
-                <v-autocomplete
-                  v-model="reservaForm.course_id"
-                  :items="carometroStore.courses"
-                  item-title="name"
-                  item-value="id"
-                  label="Curso / Evento"
-                  variant="outlined"
-                  density="comfortable"
-                  prepend-inner-icon="mdi-book-education"
-                  class="mb-2"
-                />
-                <v-text-field
-                  v-model="reservaForm.course_name"
-                  label="Aula"
-                  variant="outlined"
-                  density="comfortable"
-                  prepend-inner-icon="mdi-pencil"
-                  class="mb-2"
-                />
-                <v-autocomplete
-                  v-model="reservaForm.class_id"
-                  :items="filteredClasses"
-                  item-title="class_name"
-                  item-value="id"
-                  label="Turma"
-                  variant="outlined"
-                  density="comfortable"
-                  prepend-inner-icon="mdi-account-group"
-                  :disabled="!reservaForm.course_id"
-                  class="mb-2"
-                >
-                  <template v-slot:append v-if="canQuickCreateTurma">
-                    <v-btn icon="mdi-plus-circle-outline" variant="text" size="small" color="primary" @click.stop="openQuickTurma(reservaForm.course_id)" title="Criar Nova Turma" />
-                  </template>
-                </v-autocomplete>
+                
                 <v-row dense>
-                  <v-col cols="12">
+                <v-col cols="12" sm="6">
+
+                  <v-autocomplete
+                    v-model="reservaForm.course_id"
+                    :items="carometroStore.courses"
+                    item-title="name"
+                    item-value="id"
+                    label="Curso / Evento"
+                    variant="outlined"
+                    density="comfortable"
+                    prepend-inner-icon="mdi-book-education"
+                    class="mb-2"
+                  />
+                </v-col>
+                <v-col cols="12" sm="6">
+
+                  <v-text-field
+                    v-model="reservaForm.course_name"
+                    label="Aula"
+                    variant="outlined"
+                    density="comfortable"
+                    prepend-inner-icon="mdi-pencil"
+                    class="mb-2"
+                  />
+                </v-col>
+
+                <v-col cols="12" sm="6">
+
+                  <v-autocomplete
+                    v-model="reservaForm.class_id"
+                    :items="filteredClasses"
+                    item-title="class_name"
+                    item-value="id"
+                    label="Turma"
+                    variant="outlined"
+                    density="comfortable"
+                    prepend-inner-icon="mdi-account-group"
+                    :disabled="!reservaForm.course_id"
+                    class="mb-2"
+                  >
+                    <template v-slot:append v-if="canQuickCreateTurma">
+                      <v-btn icon="mdi-plus-circle-outline" variant="text" size="small" color="primary" @click.stop="openQuickTurma(reservaForm.course_id)" title="Criar Nova Turma" />
+                    </template>
+                  </v-autocomplete>
+                </v-col>
+                  <v-col cols="12" sm="6">
                     <v-text-field
                       v-model.number="reservaForm.number_students"
                       type="number"
                       label="Quantidade de Alunos"
+                      density="comfortable"
                       variant="outlined"
                     />
                   </v-col>
@@ -432,6 +443,7 @@
                     type="number"
                     label="Quantidade de Alunos"
                     variant="outlined"
+                    density="comfortable"
                     :readonly="isEdicao && !podeEditar"
                   />
                 </v-col>
@@ -665,7 +677,10 @@ const reservaForm = ref({
   diaFormatted: '',
   salaName: '',
   periodoLabel: '',
-  weekdays: [1, 2, 3, 4, 5] // Mon-Fri by default
+  weekdays: [1, 2, 3, 4, 5], // Mon-Fri by default
+  course_id: null,
+  class_id: null,
+  class_name: ''
 })
 
 const podeEditar = computed(() => {
@@ -751,8 +766,20 @@ watch(() => reservaForm.value.course_id, (newId) => {
       const cls = carometroStore.classes.find(c => c.id === reservaForm.value.class_id)
       if (cls && cls.course_id !== newId) {
         reservaForm.value.class_id = null
+        reservaForm.value.class_name = ''
       }
     }
+  }
+})
+
+watch(() => reservaForm.value.class_id, (newClassId) => {
+  if (newClassId) {
+    const selectedClass = carometroStore.classes.find(c => c.id === newClassId)
+    if (selectedClass) {
+      reservaForm.value.class_name = selectedClass.class_name
+    }
+  } else {
+    reservaForm.value.class_name = ''
   }
 })
 
@@ -883,6 +910,7 @@ const abrirBulkGeral = () => {
     course_name: '',
     course_id: null,
     class_id: null,
+    class_name: '',
     course_type: 'Técnico',
     number_students: 0,
     user_id: authStore.user?.id,
@@ -918,6 +946,7 @@ const abrirReservaDialog = (dia, sala, periodoId) => {
     course_name: r?.course_name || '',
     course_id: r?.course_id || null,
     class_id: r?.class_id || null,
+    class_name: r?.class_name || '',
     course_type: r?.course_type || 'Técnico',
     number_students: r?.number_students || 0,
     user_id: r?.user_id || authStore.user?.id,
@@ -950,6 +979,7 @@ const salvarReserva = async () => {
         course_name: reservaForm.value.course_name,
         course_id: reservaForm.value.course_id,
         class_id: reservaForm.value.class_id,
+        class_name: reservaForm.value.class_name,
         course_type: selectedCourseName,
         number_students: Number(reservaForm.value.number_students)
       }
@@ -965,6 +995,7 @@ const salvarReserva = async () => {
         course_name: reservaForm.value.course_name,
         course_id: reservaForm.value.course_id,
         class_id: reservaForm.value.class_id,
+        class_name: reservaForm.value.class_name,
         course_type: selectedCourseName,
         number_students: Number(reservaForm.value.number_students)
       }
@@ -1116,13 +1147,13 @@ const abrirDia = (d) => {
 
 // Export
 const exportarCSV = () => {
-  const headers = ['Data', 'Sala', 'Período', 'Responsável', 'Curso', 'Aula', 'Alunos']
+  const headers = ['Data', 'Sala', 'Período', 'Responsável', 'Turma', 'Aula', 'Alunos']
   const rows = store.reservations.map(r => [
     new Date(r.data).toLocaleDateString('pt-BR'),
     r.classrooms?.name || 'N/A',
     r.period,
     r.user_name,
-    r.course_type || '',
+    r.class_name || '',
     r.course_name || '',
     r.number_students
   ])

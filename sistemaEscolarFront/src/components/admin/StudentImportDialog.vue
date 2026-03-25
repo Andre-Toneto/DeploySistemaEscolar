@@ -156,7 +156,7 @@ const handleImport = async () => {
               email: getVal(row, ['email', 'e-mail']) || null,
               mobile_phone: getVal(row, ['celular', 'mobile', 'mobile_phone']) || null,
               phone: getVal(row, ['telefone', 'phone', 'fone']) || null,
-              address: getVal(row, ['endereco', 'endereo', 'endereço', 'address', 'logradouro']) || null,
+              address: getVal(row, ['endereco', 'endereo', 'endereço', 'address', 'logradouro', 'Endereço Aluno', 'endereco aluno']) || null,
               neighborhood: getVal(row, ['bairro', 'neighborhood', 'distrito']) || null,
               city: getVal(row, ['cidade', 'city', 'municipio', 'município']) || null,
               postal_code: getVal(row, ['cep', 'postal_code', 'zip code', 'zip_code']) || null,

@@ -73,22 +73,45 @@
     
           <v-col cols="12">
             <v-card elevation="4" rounded="xl">
-              <v-table v-if="aniversariantesMes.length > 0">
+              <v-table v-if="aniversariantesMes.length > 0" class="text-body-2">
                 <thead>
-                  <tr>
-                    <th class="text-left font-weight-bold">Dia</th>
-                    <th class="text-left font-weight-bold">Nome</th>
-                    <th class="text-left font-weight-bold">E-mail</th>
+                  <tr class="bg-blue-lighten-5">
+                    <th class="text-left font-weight-bold">👤 Nome</th>
+                    <th class="text-left font-weight-bold">📅 Data</th>
                   </tr>
                 </thead>
+
                 <tbody>
-                  <tr v-for="user in aniversariantesMes" :key="user.id" :class="{ 'bg-red-lighten-5': isHoje(user.birthDate) }">
-                    <td class="font-weight-bold">{{ fromDateOnly(user.birthDate)?.getDate() }}</td>
-                    <td>
-                      {{ user.name }}
-                      <v-chip v-if="isHoje(user.birthDate)" size="x-small" color="senai-red" class="ml-2">Hoje! 🎂</v-chip>
+                  <tr
+                    v-for="user in aniversariantesMes"
+                    :key="user.id"
+                    class="hover-row"
+                    :class="{ 'bg-red-lighten-5': isHoje(user.birthDate) }"
+                  >
+                    <td class="py-3">
+                      <div class="d-flex align-center">
+                        <div>
+                          <div class="font-weight-bold text-uppercase text-caption">
+                            {{ user.name }}
+                          </div>
+
+                          <v-chip
+                            v-if="isHoje(user.birthDate)"
+                            size="x-small"
+                            color="senai-red"
+                            class="mt-1"
+                          >
+                            Hoje! 🎂
+                          </v-chip>
+                        </div>
+                      </div>
                     </td>
-                    <td class="text-grey">{{ user.email }}</td>
+
+                    <td class="py-3">
+                      <v-chip color="warning" variant="flat" size="small">
+                        {{ fromDateOnly(user.birthDate)?.toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit' }) }}
+                      </v-chip>
+                    </td>
                   </tr>
                 </tbody>
               </v-table>
